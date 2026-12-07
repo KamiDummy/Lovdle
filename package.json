@@ -1,16 +1,15 @@
 {
-  "name": "Lovdle",
+  "name": "lovdle",
   "private": true,
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
