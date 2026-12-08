@@ -8,6 +8,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@lovdle/shared": "workspace:*"
+    "@lovdle/shared": "workspace:*",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "prisma": "^7.10.1"
   }
 }
