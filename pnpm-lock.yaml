@@ -207,6 +207,12 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vite@8.4.1)
 
+  apps/api:
+    dependencies:
+      '@lovdle/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+
   packages/shared:
     dependencies:
       zod:
