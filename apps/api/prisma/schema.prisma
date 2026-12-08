@@ -8,7 +8,100 @@ datasource db {
 }
 
 model DailyWord {
-  id   Int      @id @default(autoincrement())
-  word String
-  date DateTime @unique @db.Date
+  id    Int      @id @default(autoincrement())
+  word  String
+  date  DateTime @unique @db.Date
+  games Game[]
+}
+
+enum GameStatus {
+  failed
+  in_progress
+  won
+}
+
+model Game {
+  id          Int        @id @default(autoincrement())
+  status      GameStatus @default(in_progress)
+  dailyWordId Int
+  dailyWord   DailyWord  @relation(fields: [dailyWordId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guesses     Guess[]
+
+  @@unique([userId, dailyWordId])
+}
+
+model Guess {
+  id          Int    @id @default(autoincrement())
+  gameId      Int
+  game        Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  guessNumber Int
+  guessWord   String
+
+  @@unique([gameId, guessNumber])
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  games         Game[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
