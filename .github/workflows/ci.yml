@@ -21,6 +21,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - run: pnpm --filter @lovdle/api exec prisma generate
+
       - run: pnpm format:check
 
       - run: pnpm lint
