@@ -10,5 +10,6 @@ if (!testDatabaseUrl) {
 export default defineConfig({
   test: {
     env: { DATABASE_URL: testDatabaseUrl },
+    fileParallelism: false,
   },
 });
