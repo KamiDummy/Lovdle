@@ -13,7 +13,7 @@ export default function Board({ guesses, current }: BoardProps) {
         if (i === guesses.length) {
           return <Row key={i} word={current} />;
         }
-        return <Row key={i} word={guesses[i].word} results={guesses[i].results} />;
+        return <Row key={i} word={guesses[i]?.word} results={guesses[i]?.results} />;
       })}
     </div>
   );
