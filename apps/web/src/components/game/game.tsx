@@ -28,6 +28,22 @@ export default function Game() {
     loadGame();
   }, [router]);
 
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (game?.status !== "in_progress") return;
+
+      const keyPressed = event.key.toLowerCase();
+
+      if (keyPressed === "backspace" && current.length > 0) {
+        setCurrent(current.slice(0, -1));
+      } else if (current.length < 5 && /^[a-z]$/.test(keyPressed)) {
+        setCurrent(current + keyPressed);
+      }
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [current, game?.status]);
+
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
   return <Board guesses={game.guesses} current={current} />;
 }
