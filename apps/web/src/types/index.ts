@@ -1,3 +1,9 @@
-import type { LetterResult } from "@lovdle/shared";
+import type { GameStatus, LetterResult } from "@lovdle/shared";
 
 export type Guess = { word: string; results: LetterResult[] };
+
+export type GameResponse = {
+  status: GameStatus;
+  guesses: Guess[];
+  answer: string | null;
+};

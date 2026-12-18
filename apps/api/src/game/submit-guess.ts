@@ -1,5 +1,5 @@
 import type { LetterResult } from "@lovdle/shared";
-import type { GameStatus } from "../generated/prisma/client";
+import type { GameStatus } from "@lovdle/shared";
 import { isValidWord } from "./is-valid-word";
 import { getPlayerGame } from "./player-game";
 import { prisma } from "../lib/prisma";
