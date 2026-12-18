@@ -7,11 +7,58 @@ import Board from "./board";
 import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
 import Keyboard from "./keyboard";
+import type { GameStatus, LetterResult } from "@lovdle/shared";
 
 export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
   const [current, setCurrent] = useState<string>("");
   const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
+
+  const submitGuess = useCallback(
+    async (guess: string) => {
+      setSubmitting(true);
+      try {
+        const response = await fetch("/api/game/guess", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ guess }),
+        });
+
+        if (response.status === 401) {
+          router.push("/login");
+        } else if (response.status === 422) {
+          const error: { message: string } = await response.json();
+          toast.add({
+            type: "error",
+            description: error.message === "invalid_word" ? "Word doesn't exist" : error.message,
+          });
+        } else if (!response.ok) {
+          toast.add({
+            type: "error",
+            description: "Something went wrong",
+          });
+        } else {
+          const data: { results: LetterResult[]; status: GameStatus } = await response.json();
+
+          setGame(
+            (g) =>
+              g && {
+                ...g,
+                guesses: [...g.guesses, { word: guess, results: data.results }],
+                status: data.status,
+              },
+          );
+          setCurrent("");
+        }
+      } catch {
+        toast.add({ type: "error", description: "Something went wrong" });
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [router],
+  );
 
   const pressKey = useCallback(
     (key: string) => {
@@ -19,26 +66,32 @@ export default function Game() {
 
       key = key.toLowerCase();
 
-      if (key === "backspace") {
-        setCurrent((c) => c.slice(0, -1));
-      } else if (/^[a-z]$/.test(key)) {
-        setCurrent((c) => (c.length < 5 ? c + key : c));
+      if (key === "enter" && current.length === 5 && !submitting) {
+        submitGuess(current);
+      } else if (key === "backspace") {
+        setCurrent(current.slice(0, -1));
+      } else if (/^[a-z]$/.test(key) && current.length < 5) {
+        setCurrent(current + key);
       }
     },
-    [game?.status],
+    [current, game?.status, submitGuess, submitting],
   );
   useEffect(() => {
     async function loadGame() {
-      const response = await fetch("/api/game");
-      if (response.status === 401) {
-        router.push("/login");
-        return;
-      }
-      if (!response.ok) {
+      try {
+        const response = await fetch("/api/game");
+        if (response.status === 401) {
+          router.push("/login");
+          return;
+        }
+        if (!response.ok) {
+          toast.add({ type: "error", description: "Something went wrong" });
+          return;
+        }
+        setGame(await response.json());
+      } catch {
         toast.add({ type: "error", description: "Something went wrong" });
-        return;
       }
-      setGame(await response.json());
     }
     loadGame();
   }, [router]);
