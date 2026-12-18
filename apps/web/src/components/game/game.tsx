@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { GameResponse } from "@/types";
 import { Loader } from "lucide-react";
 import Board from "./board";
@@ -11,6 +11,21 @@ export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
   const [current, setCurrent] = useState<string>("");
   const router = useRouter();
+
+  const pressKey = useCallback(
+    (key: string) => {
+      if (game?.status !== "in_progress") return;
+
+      key = key.toLowerCase();
+
+      if (key === "backspace") {
+        setCurrent((c) => c.slice(0, -1));
+      } else if (/^[a-z]$/.test(key)) {
+        setCurrent((c) => (c.length < 5 ? c + key : c));
+      }
+    },
+    [game?.status],
+  );
 
   useEffect(() => {
     async function loadGame() {
@@ -30,19 +45,11 @@ export default function Game() {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (game?.status !== "in_progress") return;
-
-      const keyPressed = event.key.toLowerCase();
-
-      if (keyPressed === "backspace" && current.length > 0) {
-        setCurrent(current.slice(0, -1));
-      } else if (current.length < 5 && /^[a-z]$/.test(keyPressed)) {
-        setCurrent(current + keyPressed);
-      }
+      pressKey(event.key);
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [current, game?.status]);
+  }, [pressKey]);
 
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
   return <Board guesses={game.guesses} current={current} />;
