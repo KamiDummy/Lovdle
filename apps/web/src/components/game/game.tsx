@@ -6,6 +6,7 @@ import { Loader } from "lucide-react";
 import Board from "./board";
 import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
+import Keyboard from "./keyboard";
 
 export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
@@ -26,7 +27,6 @@ export default function Game() {
     },
     [game?.status],
   );
-
   useEffect(() => {
     async function loadGame() {
       const response = await fetch("/api/game");
@@ -52,5 +52,10 @@ export default function Game() {
   }, [pressKey]);
 
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
-  return <Board guesses={game.guesses} current={current} />;
+  return (
+    <>
+      <Board guesses={game.guesses} current={current} />
+      <Keyboard pressKey={pressKey} />
+    </>
+  );
 }
