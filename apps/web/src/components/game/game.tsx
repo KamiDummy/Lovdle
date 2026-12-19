@@ -8,12 +8,31 @@ import { useRouter } from "next/navigation";
 import { toast } from "../ui/toast";
 import Keyboard from "./keyboard";
 import type { GameStatus, LetterResult } from "@lovdle/shared";
+import GameOver from "./game-over";
 
 export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
   const [current, setCurrent] = useState<string>("");
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+
+  const loadGame = useCallback(async (): Promise<GameResponse | null> => {
+    try {
+      const response = await fetch("/api/game");
+      if (response.status === 401) {
+        router.push("/login");
+        return null;
+      }
+      if (!response.ok) {
+        toast.add({ type: "error", description: "Something went wrong" });
+        return null;
+      }
+      return await response.json();
+    } catch {
+      toast.add({ type: "error", description: "Something went wrong" });
+      return null;
+    }
+  }, [router]);
 
   const submitGuess = useCallback(
     async (guess: string) => {
@@ -50,6 +69,7 @@ export default function Game() {
               },
           );
           setCurrent("");
+          if (data.status !== "in_progress") loadGame().then((g) => g && setGame(g));
         }
       } catch {
         toast.add({ type: "error", description: "Something went wrong" });
@@ -57,7 +77,7 @@ export default function Game() {
         setSubmitting(false);
       }
     },
-    [router],
+    [loadGame, router],
   );
 
   const pressKey = useCallback(
@@ -77,24 +97,8 @@ export default function Game() {
     [current, game?.status, submitGuess, submitting],
   );
   useEffect(() => {
-    async function loadGame() {
-      try {
-        const response = await fetch("/api/game");
-        if (response.status === 401) {
-          router.push("/login");
-          return;
-        }
-        if (!response.ok) {
-          toast.add({ type: "error", description: "Something went wrong" });
-          return;
-        }
-        setGame(await response.json());
-      } catch {
-        toast.add({ type: "error", description: "Something went wrong" });
-      }
-    }
-    loadGame();
-  }, [router]);
+    loadGame().then((g) => g && setGame(g));
+  }, [loadGame]);
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
@@ -108,7 +112,11 @@ export default function Game() {
   return (
     <>
       <Board guesses={game.guesses} current={current} />
-      <Keyboard pressKey={pressKey} />
+      {game.status === "in_progress" ? (
+        <Keyboard pressKey={pressKey} />
+      ) : (
+        <GameOver status={game.status} answer={game.answer} />
+      )}
     </>
   );
 }
