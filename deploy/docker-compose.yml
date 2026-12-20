@@ -1,0 +1,40 @@
+name: lovdle
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lovdle
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lovdle
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lovdle -d lovdle"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    image: ghcr.io/kamidummy/lovdle-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://lovdle:${POSTGRES_PASSWORD}@db:5432/lovdle
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: https://lovdle.kamidummy.com
+      WEB_URL: https://lovdle.kamidummy.com
+    ports:
+      - "127.0.0.1:8070:4000"
+
+  web:
+    image: ghcr.io/kamidummy/lovdle-web:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8060:3000"
+
+volumes:
+  db-data:
