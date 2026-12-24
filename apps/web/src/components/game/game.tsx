@@ -113,7 +113,9 @@ export default function Game() {
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
   return (
     <>
-      <div className="m"></div>
+      <div className="min-h-8 text-center text-2xl font-heading wrap-break-word">
+        {game.status === "in_progress" && !isPending && session ? `${session.user.name} is...` : ""}
+      </div>
       <Board guesses={game.guesses} current={current} />
       {game.status === "in_progress" ? (
         <Keyboard pressKey={pressKey} />
