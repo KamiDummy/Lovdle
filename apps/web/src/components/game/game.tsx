@@ -9,12 +9,14 @@ import { toast } from "../ui/toast";
 import Keyboard from "./keyboard";
 import type { GameStatus, LetterResult } from "@lovdle/shared";
 import GameOver from "./game-over";
+import { authClient } from "@/lib/auth-client";
 
 export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
   const [current, setCurrent] = useState<string>("");
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
 
   const loadGame = useCallback(async (): Promise<GameResponse | null> => {
     try {
@@ -111,6 +113,7 @@ export default function Game() {
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
   return (
     <>
+      <div className="m"></div>
       <Board guesses={game.guesses} current={current} />
       {game.status === "in_progress" ? (
         <Keyboard pressKey={pressKey} />
