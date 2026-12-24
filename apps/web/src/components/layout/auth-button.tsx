@@ -29,7 +29,7 @@ export default function AuthButton() {
   }
   return (
     <div className="flex gap-2 items-center">
-      {session.user.name}
+      {session.user.name.slice(0, 12)}
       <Button onClick={handleSignOut}>Sign Out</Button>
     </div>
   );
