@@ -18,6 +18,13 @@ export default function Game() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const { data: session, isPending } = authClient.useSession();
+  const [animatedRow, setAnimatedRow] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (animatedRow === null) return;
+    const id = setTimeout(() => setAnimatedRow(null), 2000);
+    return () => clearTimeout(id);
+  }, [animatedRow]);
 
   const loadGame = useCallback(async (): Promise<GameResponse | null> => {
     try {
@@ -72,6 +79,7 @@ export default function Game() {
               },
           );
           setCurrent("");
+          setAnimatedRow(game?.guesses.length ?? 0);
           if (data.status !== "in_progress") loadGame().then((g) => g && setGame(g));
         }
       } catch {
@@ -80,7 +88,7 @@ export default function Game() {
         setSubmitting(false);
       }
     },
-    [loadGame, router],
+    [loadGame, router, game],
   );
 
   const pressKey = useCallback(
@@ -114,13 +122,15 @@ export default function Game() {
   }, [pressKey]);
 
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
+  const finished = game.status !== "in_progress" && animatedRow === null;
+
   return (
     <>
       <div className="min-h-8 text-center text-2xl font-heading wrap-break-word">
         {game.status === "in_progress" && !isPending && session ? `${session.user.name} is...` : ""}
       </div>
-      <Board guesses={game.guesses} current={current} />
-      {game.status === "in_progress" ? (
+      <Board guesses={game.guesses} current={current} animatedRow={animatedRow} />
+      {!finished ? (
         <Keyboard pressKey={pressKey} keyStates={getKeyStates(game.guesses)} />
       ) : (
         <GameOver status={game.status} answer={game.answer} />
