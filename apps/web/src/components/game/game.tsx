@@ -51,7 +51,7 @@ export default function Game() {
         const response = await fetch("/api/game/guess", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ guess }),
+          body: JSON.stringify({ guess, date: game?.date }),
         });
 
         if (response.status === 401) {
@@ -62,6 +62,14 @@ export default function Game() {
             type: "error",
             description: error.message === "invalid_word" ? "Word doesn't exist" : error.message,
           });
+        } else if (response.status === 409) {
+          const fresh = await loadGame();
+          if (fresh) setGame(fresh);
+          setCurrent("");
+          toast.add({
+            type: "warning",
+            description: "A new word started. Your last guess wasn't counted.",
+          });
         } else if (!response.ok) {
           toast.add({
             type: "error",
@@ -69,7 +77,6 @@ export default function Game() {
           });
         } else {
           const data: { results: LetterResult[]; status: GameStatus } = await response.json();
-
           setGame(
             (g) =>
               g && {
@@ -88,7 +95,7 @@ export default function Game() {
         setSubmitting(false);
       }
     },
-    [loadGame, router, game],
+    [game, loadGame, router],
   );
 
   const pressKey = useCallback(
