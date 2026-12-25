@@ -6,4 +6,5 @@ export type GameResponse = {
   status: GameStatus;
   guesses: Guess[];
   answer: string | null;
+  date: string;
 };
