@@ -1,12 +1,15 @@
 import { CornerDownLeft, Delete } from "lucide-react";
 import { Button } from "../ui/button";
 import { cn } from "@/lib/utils";
+import type { LetterResult } from "@lovdle/shared";
+import { letterColors } from "@/lib/letter-colors";
 
 type KeyboardProps = {
   pressKey: (key: string) => void;
+  keyStates: Record<string, LetterResult>;
 };
 
-export default function Keyboard({ pressKey }: KeyboardProps) {
+export default function Keyboard({ pressKey, keyStates }: KeyboardProps) {
   const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
   const keyClass = "col-span-2 h-12 min-w-0 rounded-sm px-0 text-lg";
   return (
@@ -28,7 +31,11 @@ export default function Keyboard({ pressKey }: KeyboardProps) {
               key={letter}
               onClick={() => pressKey(letter)}
               variant="secondary"
-              className={cn(keyClass, index === 1 && i === 0 && "col-start-2")}
+              className={cn(
+                keyClass,
+                index === 1 && i === 0 && "col-start-2",
+                keyStates[letter] && letterColors[keyStates[letter]],
+              )}
             >
               {letter}
             </Button>

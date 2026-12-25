@@ -10,6 +10,7 @@ import Keyboard from "./keyboard";
 import type { GameStatus, LetterResult } from "@lovdle/shared";
 import GameOver from "./game-over";
 import { authClient } from "@/lib/auth-client";
+import { getKeyStates } from "@/lib/key-states";
 
 export default function Game() {
   const [game, setGame] = useState<GameResponse | null>(null);
@@ -118,7 +119,7 @@ export default function Game() {
       </div>
       <Board guesses={game.guesses} current={current} />
       {game.status === "in_progress" ? (
-        <Keyboard pressKey={pressKey} />
+        <Keyboard pressKey={pressKey} keyStates={getKeyStates(game.guesses)} />
       ) : (
         <GameOver status={game.status} answer={game.answer} />
       )}
