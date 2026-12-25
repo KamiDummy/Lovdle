@@ -20,6 +20,12 @@ export default function Game() {
   const { data: session, isPending } = authClient.useSession();
   const [animatedRow, setAnimatedRow] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (animatedRow === null) return;
+    const id = setTimeout(() => setAnimatedRow(null), 2000);
+    return () => clearTimeout(id);
+  }, [animatedRow]);
+
   const loadGame = useCallback(async (): Promise<GameResponse | null> => {
     try {
       const response = await fetch("/api/game");
@@ -116,13 +122,15 @@ export default function Game() {
   }, [pressKey]);
 
   if (!game) return <Loader className="animate-spin size-10 text-foreground" />;
+  const finished = game.status !== "in_progress" && animatedRow === null;
+
   return (
     <>
       <div className="min-h-8 text-center text-2xl font-heading wrap-break-word">
         {game.status === "in_progress" && !isPending && session ? `${session.user.name} is...` : ""}
       </div>
       <Board guesses={game.guesses} current={current} animatedRow={animatedRow} />
-      {game.status === "in_progress" ? (
+      {!finished ? (
         <Keyboard pressKey={pressKey} keyStates={getKeyStates(game.guesses)} />
       ) : (
         <GameOver status={game.status} answer={game.answer} />
