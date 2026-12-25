@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Serif, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -21,8 +21,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Lovdle",
-  description: "Daily Compliments Game",
+  metadataBase: new URL("https://lovdle.kamidummy.com"),
+  title: { default: "Lovdle", template: "%s | Lovdle" },
+  description: "A daily word game where every answer is a compliment.",
+  applicationName: "Lovdle",
+  appleWebApp: { title: "Lovdle" },
+};
+
+// Same colors as --background in globals.css
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c090c" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

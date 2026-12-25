@@ -4,6 +4,8 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/comp
 import Link from "next/link";
 import LoginForm from "./components/login-form";
 
+export const metadata = { title: "Sign in" };
+
 export default function Login() {
   return (
     <main className="flex flex-1 justify-center items-center">
