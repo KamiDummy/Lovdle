@@ -4,6 +4,8 @@ import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/comp
 import Link from "next/link";
 import RegisterForm from "./components/register-form";
 
+export const metadata = { title: "Sign up" };
+
 export default function Register() {
   return (
     <main className="flex flex-1 justify-center items-center">
