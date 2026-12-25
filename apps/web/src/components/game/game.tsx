@@ -92,8 +92,10 @@ export default function Game() {
       if (key === "enter" && current.length === 5 && !submitting) {
         submitGuess(current);
       } else if (key === "backspace") {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         setCurrent(current.slice(0, -1));
       } else if (/^[a-z]$/.test(key) && current.length < 5) {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
         setCurrent(current + key);
       }
     },
