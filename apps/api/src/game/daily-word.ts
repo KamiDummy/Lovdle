@@ -1,9 +1,9 @@
 import { prisma } from "../lib/prisma";
-import compliments from "./compliments.json" with { type: "json" };
+import answers from "./answers.json" with { type: "json" };
 import { getToday } from "./get-today";
 
 export async function getDailyWord(now: Date) {
-  const word = compliments[Math.floor(Math.random() * compliments.length)];
+  const word = answers[Math.floor(Math.random() * answers.length)];
 
   if (!word) {
     throw new Error("The word list is empty");
