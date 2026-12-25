@@ -142,3 +142,33 @@
     @apply font-serif;
   }
 }
+
+@keyframes reveal {
+  from {
+    background-color: transparent;
+    border-color: var(--border);
+  }
+}
+
+.animate-flip {
+  animation:
+    flip 500ms ease-in-out,
+    reveal 250ms steps(1, end) backwards;
+}
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flip {
+    animation: none;
+  }
+}

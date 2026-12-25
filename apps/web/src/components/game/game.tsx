@@ -18,6 +18,7 @@ export default function Game() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const { data: session, isPending } = authClient.useSession();
+  const [animatedRow, setAnimatedRow] = useState<number | null>(null);
 
   const loadGame = useCallback(async (): Promise<GameResponse | null> => {
     try {
@@ -72,6 +73,7 @@ export default function Game() {
               },
           );
           setCurrent("");
+          setAnimatedRow(game?.guesses.length ?? 0);
           if (data.status !== "in_progress") loadGame().then((g) => g && setGame(g));
         }
       } catch {
@@ -80,7 +82,7 @@ export default function Game() {
         setSubmitting(false);
       }
     },
-    [loadGame, router],
+    [loadGame, router, game],
   );
 
   const pressKey = useCallback(
@@ -119,7 +121,7 @@ export default function Game() {
       <div className="min-h-8 text-center text-2xl font-heading wrap-break-word">
         {game.status === "in_progress" && !isPending && session ? `${session.user.name} is...` : ""}
       </div>
-      <Board guesses={game.guesses} current={current} />
+      <Board guesses={game.guesses} current={current} animatedRow={animatedRow} />
       {game.status === "in_progress" ? (
         <Keyboard pressKey={pressKey} keyStates={getKeyStates(game.guesses)} />
       ) : (
