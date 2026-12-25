@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   description: "A daily word game where every answer is a compliment.",
   applicationName: "Lovdle",
   appleWebApp: { title: "Lovdle" },
+  openGraph: { siteName: "Lovdle", type: "website" },
 };
 
 // Same colors as --background in globals.css
